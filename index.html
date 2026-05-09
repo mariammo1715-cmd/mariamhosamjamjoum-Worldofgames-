@@ -234,9 +234,9 @@ canvas#particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
 .controls-bar {
   position: fixed;
   bottom: 30px;
-  right: 30px;  /* تغيير من left: 50% إلى right: 30px */
-  left: auto;   /* إضافة left: auto */
-  transform: none;  /* إزالة transform */
+  right: 30px;
+  left: auto;
+  transform: none;
   display: flex;
   gap: 15px;
   z-index: 1000;
@@ -574,7 +574,6 @@ canvas#particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
 
 <!-- NAVBAR -->
 <nav class="navbar">
-
   <div class="logo">🎮 عالم الألعاب</div>
   <div class="nav-right">
     <button class="info-btn-nav" onclick="openInfo()">📚 معلومات</button>
@@ -737,16 +736,16 @@ canvas#particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
   </div>
 </div>
 
-<!-- MEMORY -->
+<!-- MEMORY - MODIFIED SECTION -->
 <div class="modal-overlay" id="modal-memory">
   <div class="modal">
     <div class="modal-hdr"><h2>🧠 لعبة الذاكرة</h2><button class="modal-close" onclick="closeGame('memory')">✕</button></div>
     <div class="modal-body">
-      <div class="instructions">اقلب بطاقتين وطابقهما!</div>
-      <div class="mem-timer">⏱️ <span id="memTime">40</span>ث</div>
-      <div class="score-bar"><span>🔄 <span id="memMoves">0</span></span><span>✅ <span id="memPairs">0</span>/8</span></div>
+      <div class="instructions">اقلب بطاقتين وطابقهما! 3 جولات متصاعدة 🚀</div>
+      <div class="mem-timer">⏱️ <span id="memTime">30</span>ث <span style="margin-right:8px;color:rgba(255,255,255,0.4)">|</span> 🔄 <span id="memMoves">0</span></div>
+      <div class="score-bar"><span>✅ <span id="memPairs">0</span>/8</span><span>🎯 جولة: <span id="memRound">1</span>/3</span></div>
       <div class="mem-board" id="memBoard"></div>
-      <button class="reset-btn-game" onclick="resetMemory()" style="margin-top:10px;background:#fd79a8;">🔄 إعادة</button>
+      <button class="reset-btn-game" onclick="resetMemory()" style="margin-top:10px;background:#fd79a8;">🔄 إعادة من البداية</button>
     </div>
   </div>
 </div>
@@ -834,7 +833,7 @@ canvas#particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
           </div>
           <div class="game-info-card">
             <h4>🧠 لعبة الذاكرة</h4>
-            <p>اقلب بطاقتين في كل مرة وحاول إيجاد الأزواج المتطابقة قبل انتهاء الوقت!</p>
+            <p>اقلب بطاقتين في كل مرة وحاول إيجاد الأزواج المتطابقة قبل انتهاء الوقت! 3 جولات متصاعدة الصعوبة.</p>
           </div>
           <div class="game-info-card">
             <h4>🔨 اضرب الخلد</h4>
@@ -864,7 +863,7 @@ canvas#particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
           <li>المستوى 7: أسطوري (1900 XP)</li>
           <li>المستوى 8: خارق (2700 XP)</li>
           <li>المستوى 9: أسطورة (3700 XP)</li>
-          <li>المستوى 10: الأسطورة الالعاب  (5000 XP)</li>
+          <li>المستوى 10: الأسطورة الخالدة  (5000 XP)</li>
         </ul>
       </div>
 
@@ -883,7 +882,6 @@ canvas#particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
 </div>
 
 <footer class="footer">
-
   <div style="display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:15px;">
     <button class="reset-data" onclick="resetData()">🔄 إعادة تعيين البيانات</button>
     <span style="color:rgb(255, 255, 255);font-size:13px;">|</span>
@@ -1184,7 +1182,7 @@ function openGame(n){
   setTimeout(function(){
     if(n==='snake')initSnake();
     if(n==='ttt')resetTTT();
-    if(n==='memory')resetMem();
+    if(n==='memory')resetMem(1);
     if(n==='mole')initMole();
     if(n==='pong')initPong();
     if(n==='blocks')resetBlk();
@@ -1283,46 +1281,160 @@ function chkW(p){
   return w.some(function(t){return tttB[t[0]]===p&&tttB[t[1]]===p&&tttB[t[2]]===p;});
 }
 
-/* ===== 3. MEMORY ===== */
-var memC,memFlip,memMatch,memMv,memLock,mInt,memTm;
-var ME=['🎮','','🎪','','🎭','','🎲',''];
-function resetMem(){
-  memFlip=[];memMatch=new Set();memMv=0;memLock=false;memTm=40-(pLv*2);
-  if(memTm<20)memTm=20;
-  memC=[].concat(ME,ME).sort(function(){return Math.random()-.5;});
-  document.getElementById('memMoves').textContent=0;document.getElementById('memPairs').textContent=0;
-  document.getElementById('memTime').textContent=memTm;
-  var b=document.getElementById('memBoard');b.innerHTML='';
-  b.style.gridTemplateColumns='repeat(4,75px)';b.style.gridTemplateRows='repeat(4,75px)';
-  for(var i=0;i<16;i++){
-    (function(idx){var d=document.createElement('div');d.className='mem-card';
-      d.style.width='75px';d.style.height='75px';d.style.fontSize='28px';
-      d.innerHTML='<span class="front">'+memC[idx]+'</span><span class="back">❓</span>';
-      d.onclick=function(){flipM(idx);};b.appendChild(d);
+/* ===== 3. MEMORY - MULTI-ROUND SYSTEM (MODIFIED ONLY) ===== */
+var memC, memFlip, memMatch, memMv, memLock, mInt, memTm;
+var memRound = 1;
+var ME = ['🎮','🎪','🎭','🎲','☁','💸','📚','🚗','🎨','🎵','🎬','🎤','🎧','🎹','🎺','🎸','🎯','🧩','🎪','🎲'];
+
+// إعدادات الجولات الثلاث
+var MEM_ROUNDS = [
+  { pairs: 8, time: 40, cols: 4, rows: 4, label: 'الجولة الأولى 🌟' },
+  { pairs: 12, time: 50, cols: 6, rows: 4, label: 'الجولة الثانية 🔥' },
+  { pairs: 16, time: 60, cols: 8, rows: 4, label: 'الجولة النهائية 👑' }
+];
+
+function resetMem(round) {
+  if (round === undefined) round = 1;
+  memRound = round;
+  var cfg = MEM_ROUNDS[round - 1];
+  
+  memFlip = [];
+  memMatch = new Set();
+  memMv = 0;
+  memLock = false;
+  memTm = cfg.time;
+  
+  // اختيار الإيموجيات للجولة الحالية
+  var roundEmojis = ME.slice(0, cfg.pairs);
+  memC = [].concat(roundEmojis, roundEmojis).sort(function() { return Math.random() - 0.5; });
+  
+  // تحديث الواجهة
+  document.getElementById('memMoves').textContent = 0;
+  document.getElementById('memPairs').textContent = '0/' + cfg.pairs;
+  document.getElementById('memTime').textContent = memTm;
+  document.getElementById('memRound').textContent = round;
+  
+  var b = document.getElementById('memBoard');
+  b.innerHTML = '';
+  b.style.gridTemplateColumns = 'repeat(' + cfg.cols + ', 75px)';
+  b.style.gridTemplateRows = 'repeat(' + cfg.rows + ', 75px)';
+  
+  // إنشاء البطاقات
+  for (var i = 0; i < cfg.pairs * 2; i++) {
+    (function(idx) {
+      var d = document.createElement('div');
+      d.className = 'mem-card';
+      d.style.width = '75px';
+      d.style.height = '75px';
+      d.style.fontSize = (cfg.pairs > 12) ? '22px' : '28px';
+      d.innerHTML = '<span class="front">' + memC[idx] + '</span><span class="back">❓</span>';
+      d.onclick = function() { flipM(idx); };
+      b.appendChild(d);
     })(i);
   }
-  if(mInt)clearInterval(mInt);
-  mInt=setInterval(function(){memTm--;document.getElementById('memTime').textContent=memTm;
-    if(memTm<=0){clearInterval(mInt);alert('⏱️ انتهى الوقت!');resetMem();}},1000);
+  
+  // تحديث عنوان المودال ليعرض الجولة
+  var modalTitle = document.querySelector('#modal-memory .modal-hdr h2');
+  modalTitle.innerHTML = '🧠 الذاكرة <span style="font-size:14px;color:#fdcb6e">[' + cfg.label + ']</span>';
+  
+  // بدء المؤقت
+  if (mInt) clearInterval(mInt);
+  mInt = setInterval(function() {
+    memTm--;
+    document.getElementById('memTime').textContent = memTm;
+    
+    // تأثير تحذير عند قرب انتهاء الوقت
+    if (memTm <= 10) {
+      document.querySelector('#memTime').style.color = '#ff6b6b';
+      document.querySelector('#memTime').style.fontWeight = 'bold';
+    }
+    
+    if (memTm <= 0) {
+      clearInterval(mInt);
+      playSound('click');
+      // انتهاء الوقت = العودة للجولة الأولى
+      alert('⏱️ انتهى الوقت! العودة للجولة الأولى 🔄');
+      resetMem(1);
+    }
+  }, 1000);
 }
-function flipM(i){
-  if(memLock||memFlip.indexOf(i)!==-1||memMatch.has(i))return;
+
+function flipM(i) {
+  var cfg = MEM_ROUNDS[memRound - 1];
+  
+  if (memLock || memFlip.indexOf(i) !== -1 || memMatch.has(i)) return;
+  
   memFlip.push(i);
-  var cards=document.querySelectorAll('#memBoard .mem-card');
+  var cards = document.querySelectorAll('#memBoard .mem-card');
   cards[i].classList.add('flipped');
-  if(memFlip.length===2){
-    memMv++;document.getElementById('memMoves').textContent=memMv;
-    memLock=true;
-    var a=memFlip[0],b2=memFlip[1];
-    if(memC[a]===memC[b2]){
-      memMatch.add(a);memMatch.add(b2);memFlip=[];memLock=false;
-      cards[a].classList.add('matched');cards[b2].classList.add('matched');
-      document.getElementById('memPairs').textContent=memMatch.size/2;
-      addRew(5,2);
+  
+  if (memFlip.length === 2) {
+    memMv++;
+    document.getElementById('memMoves').textContent = memMv;
+    memLock = true;
+    
+    var a = memFlip[0], b2 = memFlip[1];
+    
+    if (memC[a] === memC[b2]) {
+      // ✅ تطابق
+      memMatch.add(a);
+      memMatch.add(b2);
+      memFlip = [];
+      memLock = false;
+      
+      cards[a].classList.add('matched');
+      cards[b2].classList.add('matched');
+      document.getElementById('memPairs').textContent = memMatch.size/2 + '/' + cfg.pairs;
+      
+      addRew(5, 2);
       playSound('match');
-      if(memMatch.size===memC.length){clearInterval(mInt);confetti();addRew(20,10);playSound('win');}
-    }else{setTimeout(function(){cards[a].classList.remove('flipped');cards[b2].classList.remove('flipped');memFlip=[];memLock=false;},700);}
+      
+      // التحقق من اكتمال الجولة
+      if (memMatch.size === cfg.pairs * 2) {
+        clearInterval(mInt);
+        
+        if (memRound < MEM_ROUNDS.length) {
+          // 🎉 الانتقال للجولة التالية
+          confetti();
+          addRew(20 + memRound * 10, 10 + memRound * 5);
+          playSound('win');
+          
+          // عرض رسالة الانتقال
+          var nextCfg = MEM_ROUNDS[memRound];
+          setTimeout(function() {
+            alert('🎊 أحسنت! الانتقال لـ ' + nextCfg.label + '\n⏱️ الوقت: ' + nextCfg.time + ' ثانية');
+            resetMem(memRound + 1);
+          }, 1000);
+        } else {
+          // 🏆 الفوز النهائي بجميع الجولات
+          confetti();
+          confetti();
+          addRew(100, 50);
+          playSound('levelup');
+          
+          setTimeout(function() {
+            alert('👑 مبروك! أكملت جميع الجولات بنجاح!\n⭐ +100 XP | 🪙 +50 Coins');
+            resetMem(1); // إعادة من البداية
+          }, 1500);
+        }
+      }
+    } else {
+      // ❌ لا يوجد تطابق
+      setTimeout(function() {
+        cards[a].classList.remove('flipped');
+        cards[b2].classList.remove('flipped');
+        memFlip = [];
+        memLock = false;
+      }, 700);
+    }
   }
+}
+
+// دالة إعادة التعيين للزر
+function resetMemory() {
+  if (mInt) clearInterval(mInt);
+  resetMem(1);
+  playSound('click');
 }
 
 /* ===== 4. MOLE ===== */
