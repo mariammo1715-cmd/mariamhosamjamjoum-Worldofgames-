@@ -941,29 +941,40 @@ canvas#particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
 <script>
 /* ===== VISITOR COUNTER - PAGE VIEWS ===== */
 // 👇 كود عداد الزوار الجديد (يحسب كل زيارة) 👇
+/* ===== GLOBAL VISITOR COUNTER (Cloud API) ===== */
 function initVisitorCounter() {
-  var VC_KEY = 'gw_page_views';
-  
-  // جلب عدد الزيارات الحالي أو البدء من 0
-  var views = parseInt(localStorage.getItem(VC_KEY) || '0');
-  
-  // زيادة العداد بمقدار 1 في كل مرة تفتح فيها الصفحة
-  views++;
-  
-  // حفظ الرقم الجديد
-  localStorage.setItem(VC_KEY, views.toString());
-  
-  // عرض العدد مع تنسيق الأرقام العربية
+  // مفتاح لتتبع إذا كان هذا المتصفح قد حُسب مسبقاً
+  var COUNTED_KEY = 'gw_counted_global';
+  var NAMESPACE = 'mariam-game-world-2026'; // مساحة خاصة بموقعك لتجنب التداخل
+  var API_HIT = 'https://api.countapi.xyz/hit/' + NAMESPACE + '/visitors';
+  var API_GET = 'https://api.countapi.xyz/get/' + NAMESPACE + '/visitors';
   var countEl = document.getElementById('visitorCount');
-  if (countEl) {
-    countEl.textContent = views.toLocaleString('en-US');
+
+  // دالة لتحديث العرض بأرقام إنجليزية
+  function displayCount(val) {
+    if (countEl) countEl.textContent = Number(val).toLocaleString('en-US');
+  }
+
+  if (!localStorage.getItem(COUNTED_KEY)) {
+    // 👈 أول زيارة من هذا الجهاز: نزيد العداد السحابي
+    fetch(API_HIT)
+      .then(res => res.json())
+      .then(data => {
+        localStorage.setItem(COUNTED_KEY, 'true');
+        displayCount(data.value);
+      })
+      .catch(() => {
+        // في حال توقف الخدمة مؤقتاً
+        displayCount('---');
+      });
+  } else {
+    // 👈 زيارة سابقة: نجلب الرقم الحالي فقط دون زيادة
+    fetch(API_GET)
+      .then(res => res.json())
+      .then(data => displayCount(data.value))
+      .catch(() => displayCount('---'));
   }
 }
-// 👆 نهاية كود عداد الزوار 👆
-
-/* ===== SOUND SYSTEM ===== */
-var soundEnabled = true;
-var audioCtx = null;
 
 function initAudio() {
   if (!audioCtx) {
